@@ -7,10 +7,10 @@ This project ships with Docker Compose for a Laravel API, Next.js UI, and MySQL.
 Start the full stack:
 
 ```bash
-  git clone https://github.com/AllisonMasemola/orm.git
+  git clone https://github.com/AllisonMasemola/osm/tree/development
 ```
 ```bash
-  cd orm
+  cd into cloned repo
 ```
 
 ```bash
