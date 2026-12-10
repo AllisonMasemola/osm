@@ -1,154 +1,373 @@
-## About This Project
+# OSM – User Management and Document Processing System
 
-## Docker Quick Start
+## About the Project
 
-This project ships with Docker Compose for a Laravel API, Next.js UI, and MySQL.
+OSM is a full-stack web application developed to demonstrate the integration of a Laravel REST API with a modern Next.js frontend. The application provides user management functionality, document uploads, and automated text extraction using Optical Character Recognition (OCR).
 
-Start the full stack:
+The primary objective of the project is to demonstrate how independently developed frontend and backend applications can communicate through RESTful APIs while sharing and managing persistent data through a relational database.
 
-```bash
-  git clone https://github.com/AllisonMasemola/osm/tree/development
-```
-```bash
-  cd into cloned repo
-```
+The application allows users to create and manage user records, upload supporting documents, extract readable text from uploaded files, and retrieve previously stored records through an interactive interface.
 
-```bash
-  docker compose up --build
-```
+The system is containerised using Docker and Docker Compose, making it possible to run the frontend, backend API, and database together in a consistent development environment.
 
-Open the app and API:
+## Key Features
 
-- UI: http://localhost:3000
-- API: http://localhost:8000
+### 1. User Management
 
-Stop containers:
+The application implements a RESTful user management API using Laravel.
 
-```bash
-  docker compose down
-```
-## Technologies Used
-### Backend
-- Laravel 12
-- MySQL Database
-### Frontend
-- Next.js 13
-- Tailwind CSS
-- TypeScript
-- Express.js
-### Dev Tools
-- Docker
-- Docker Compose
-- Git
+Users can:
+- Create new user records.
+- Retrieve a list of registered users.
+- Retrieve individual user records.
+- Update existing user information.
+- Delete user records.
+
+The API uses Laravel controllers, Eloquent ORM, and Form Request validation to process incoming requests and interact with the database.
+
+User information includes:
+- Full name.
+- Email address.
+- Account creation date.
+
+### 2. Document Upload Management
+
+The application provides functionality for uploading documents associated with user records.
+
+Users can submit a form containing personal information and an optional supporting document.
+
+The document upload functionality includes:
+- Uploading documents through the Next.js interface.
+- Sending files to the Laravel backend using multipart/form-data.
+- Validating uploaded files before processing.
+- Supporting PDF and common image formats.
+- Storing uploaded documents using Laravel's public filesystem disk.
+- Persisting document paths and associated information in MySQL.
+- Retrieving previously uploaded document records.
+
+The backend applies file validation rules, including a maximum upload size of 10 MB.
+
+### 3. Optical Character Recognition (OCR)
+
+One of the main features of the application is its integration with Tesseract.js for Optical Character Recognition.
+
+OCR allows the application to attempt to extract machine-readable text from uploaded image documents without requiring users to manually type all the information contained in those documents.
+
+The OCR implementation runs on the frontend using Tesseract.js.
+
+The processing workflow is as follows:
+
+1. A user selects a document through the upload form.
+2. The frontend passes the selected file to the reusable OCR component.
+3. Tesseract.js processes the selected file using English language recognition.
+4. Extracted text is returned to the parent component.
+5. The extracted information is displayed in the interface for review.
+6. The application attempts to populate the name field using the extracted text.
+7. The extracted text is submitted to the Laravel API alongside the user information and uploaded document.
+8. Laravel stores the information in the database.
+
+This approach demonstrates how OCR technology can reduce manual data entry and provide a foundation for automated document processing workflows.
+
+### 4. User Records and Data Retrieval
+
+The application provides a dedicated interface for retrieving and displaying previously submitted records.
+
+The records page communicates with the Laravel API and displays information retrieved from the MySQL database.
+
+The interface includes:
+- User record identification.
+- Full name.
+- Date of birth.
+- Calculated age.
+- Uploaded document information.
+- OCR-extracted text.
+- Record creation date.
+
+Additional functionality includes loading indicators, error handling, empty states, and the ability to refresh the displayed records.
+
+### 5. RESTful API Integration
+
+The frontend and backend are maintained as separate applications and communicate through HTTP requests.
+
+The Laravel backend exposes RESTful endpoints that are consumed by the Next.js frontend.
+
+Axios and reusable React hooks are used to manage API requests, form submissions, loading states, and error handling.
+
+The backend provides structured JSON responses containing:
+- Request success status.
+- Response data.
+- Informational messages.
+- Validation errors where applicable.
+
+### 6. API and Database Health Monitoring
+
+The application includes a backend health-check endpoint that verifies whether the Laravel API is operational and whether it can establish a connection to the MySQL database.
+
+This provides a simple way to verify backend availability and database connectivity during development.
+
+### 7. Docker Containerisation
+
+The application uses Docker and Docker Compose to orchestrate its development environment.
+
+The application consists of three primary services:
+
+- **Laravel API:** Handles business logic, API requests, validation, file uploads, and database operations.
+- **Next.js Frontend:** Provides the user interface and handles frontend interactions and OCR processing.
+- **MySQL Database:** Stores user records, uploaded document metadata, and extracted text.
+
+Docker Compose coordinates the services, configures their networking, manages persistent volumes, and ensures that the backend waits for the database to become available.
+
+## Technology Stack
+
+| Category | Technology |
+|---|---|
+| Backend Framework | Laravel 12 |
+| Programming Language | PHP 8.4+ |
+| Frontend Framework | Next.js 16 |
+| Frontend Library | React 19 |
+| Programming Language | TypeScript |
+| Styling | Tailwind CSS 4 |
+| UI Components | Flowbite |
+| HTTP Client | Axios |
+| Backend ORM | Laravel Eloquent ORM |
+| Database | MySQL 8 |
+| OCR Engine | Tesseract.js 7 |
+| Backend API | RESTful JSON API |
+| Frontend Server | Node.js and Express.js |
+| Containerisation | Docker |
+| Container Orchestration | Docker Compose |
+| Version Control | Git and GitHub |
+
+## Application Architecture
+
+The application follows a decoupled frontend and backend architecture.
+
+The Next.js frontend is responsible for rendering the user interface, collecting user input, handling document selection, performing OCR processing, and communicating with the backend.
+
+The Laravel application acts as the API layer. It handles incoming requests, validates submitted information, processes file uploads, interacts with the database, and returns JSON responses.
+
+MySQL provides persistent storage for application records.
+
+### Request and Data Processing Flow
+
+1. The user interacts with the Next.js application.
+2. The frontend collects the required information and optional document.
+3. Tesseract.js attempts to extract text from the selected document.
+4. Axios sends the information to the Laravel REST API.
+5. Laravel validates the incoming request.
+6. Uploaded files are stored using Laravel's filesystem.
+7. Eloquent ORM persists the records in MySQL.
+8. Laravel returns a JSON response to the frontend.
+9. The frontend updates the interface based on the response.
 
 ## Project Structure
 
+```text
+osm/
+│
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   │   └── Api/
+│   │   │       ├── HealthController.php
+│   │   │       ├── UserController.php
+│   │   │       └── UserUploadController.php
+│   │   │
+│   │   └── Requests/
+│   │
+│   └── Models/
+│       └── UserUpload.php
+│
+├── database/
+│   ├── migrations/
+│   ├── factories/
+│   └── seeders/
+│
+├── routes/
+│   ├── api.php
+│   └── web.php
+│
+├── frontend/
+│   ├── app/
+│   │   ├── Components/
+│   │   │   ├── upload/
+│   │   │   └── view-uploads/
+│   │   │
+│   │   ├── addons/
+│   │   │   └── tesseract.tsx
+│   │   │
+│   │   └── types/
+│   │
+│   ├── lib/
+│   │   └── hooks/
+│   │
+│   ├── Dockerfile
+│   └── package.json
+│
+├── docker/
+│   └── entrypoint.sh
+│
+├── Dockerfile
+├── docker-compose.yml
+├── composer.json
+└── README.md
 ```
-├── orm/                # Top level project folder
-    ├── app/            # Laravel backend
-    ├── database/       # Laravel database migrations and seeds
-    ├── frontend/                 # Next.js UI
-    ├── docker-compose.yml  # Docker Compose configuration
-    ├── README.md           # Project documentation
+
+## Getting Started
+
+### Prerequisites
+
+Before running the application, ensure that you have installed:
+
+- Docker.
+- Docker Compose.
+- Git.
+
+### 1. Clone the Repository
+
+```bash
+git clone -b development https://github.com/AllisonMasemola/osm.git
 ```
 
-## Roadmap To Project Development
+### 2. Navigate to the Project Directory
 
-### Initial Setup and Configuration
-- I created a new laravel project by running the following command ``` 
-composer create-project laravel/laravel project-name```.
-- Installed Next.js with TypeScript by running the following command ```npx create-next-app@latest --typescript```.
-    - I nested the next.js project inside the frontend folder on the top
-      level root folder,
-      so I could separate the backend and frontend code.
-- I then installed Express.js and Tailwind CSS after confirming that the
-  Next.js app was installed properly.
-- I created a server.js file in the root ``(/frontend/sever.js)`` of the project to
-  set up the Express.js server and handle API requests.
-- I then created an .env file in the root of the project to store environment variables for the database connection and other configurations.
-- Created the api file so that it could establish a connection layer for communication between the frontend and backend.
-- Created a ``useApi.ts`` hook in the frontend to handle API requests from the Next.js UI to the Laravel API.
-- Created 2 test files ``./frontend/app/example/`` to test
-  ```GET``` and ```POST``` request to the Laravel API to ensure that the
-  connection
-  between the frontend and backend was working properly.
-- Configured the ``CORS (./config/cors.php)`` settings in the Laravel API to allow requests from the Next.js UI.
-- Created a UserController ``(./app/Http/Controllers/UserController.php)`` in the Laravel API to handle user-related API requests.
-- Exposed it to the routes file ``(./routes/api.php)`` to define the API endpoints for user-related operations.
-    - The ``./frontend/server.js`` exposes a NEXT_PUBLIC_API_URL exposes
-      port ```3000``` incase it
-      does not find it in the .env file, it defaults to http://localhost:3000.
-    - Laravel exposes port ```8080```
-    - Configured the Laravel Cors to allow
-      http://localhost:8080
-      inside
-      the ``./config/cors.php`` file.
-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-### Dockerization
-- There are 2 Dockerfiles with one docker compose file, one for the Laravel API
-  and one for the Next.js UI. The Dockerfiles define the environment and dependencies for each service.
-- The docker-compose.yml file defines the services, networks, and volumes for the application. It specifies how to build and run the Laravel API, Next.js UI, and MySQL database together.
-- ``Dockerfile``: PHP image with MySQL extensions, Composer install, and entrypoint
-- ``docker/entrypoint.sh``: waits for MySQL, installs deps if missing, runs backend migrations, starts server
-- ``docker-compose.yml``: MySQL + Laravel + Frontend services with ports, envs, volumes
-- ``frontend/Dockerfile``: Node image to run custom Express server in dev
-- ``.env``: environment vars for the backend and MySQL from Docker
-
-- Finally, I ran the command ``docker compose up --build`` to build and start the containers for the Laravel API, Next.js UI, and MySQL database. This allowed me to test the full stack application locally and ensure that everything was working together as expected.
-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-### Example of payload / response from the backend
-
-```apacheconf
-{
-    "success": true,
-    "data": [
-        {
-            "id": 4,
-            "name": "Jessamine Rogers",
-            "dob": "2022-02-03",
-            "file_upload": null,
-            "created_at": "2026-03-04T20:07:11.000000Z"
-        },
-        {
-            "id": 3,
-            "name": "Cherokee Sandoval",
-            "dob": "1983-02-12",
-            "file_upload": null,
-            "created_at": "2026-03-04T16:49:03.000000Z"
-        },
-        {
-            "id": 2,
-            "name": "Sierra Macias",
-            "dob": "1992-11-24",
-            "file_upload": null,
-            "created_at": "2026-03-04T16:43:38.000000Z"
-        },
-        {
-            "id": 1,
-            "name": "Gloria Parker",
-            "dob": "2009-08-06",
-            "file_upload": null,
-            "created_at": "2026-03-04T16:39:51.000000Z"
-        }
-    ],
-    "message": "User data retrieved successfully"
-}
+```bash
+cd osm
 ```
-# Screenshots
 
-### After running the `docker compose up` command, this will generate link (http://location:3000)
-You should be greated with the home page:
+### 3. Configure Environment Variables
 
-![alt text](./screenshots/1.png)
+Create your Laravel environment configuration file:
 
-POST user ```(http://localhost:3000/Components/upload)```
-![alt text](./screenshots/2.png)
+```bash
+cp .env.example .env
+```
 
-GET user ```(http://localhost:3000/Components/view-uploads)```
-![alt text](./screenshots/3.png)
+Ensure the database configuration is compatible with the Docker Compose configuration.
 
-Health Check (Frontend) ```(http://localhost:3000/tests/api-test)```
-![alt text](./screenshots/4.png)
+### 4. Build and Start the Application
 
-Health Check (Backend) ```(http://localhost:3000/tests/api-test)```
-![alt text](./screenshots/5.png)
+Run:
+
+```bash
+docker compose up --build
+```
+
+Docker Compose will build and start the Laravel backend, Next.js frontend, and MySQL database.
+
+### 5. Access the Application
+
+Once all services have started successfully, access the application through the following URLs:
+
+| Service | URL |
+|---|---|
+| Next.js Frontend | http://localhost:3000 |
+| Laravel API | http://localhost:8080 |
+| API Health Check | http://localhost:8080/api/health |
+
+### 6. Stop the Application
+
+To stop the running containers:
+
+```bash
+docker compose down
+```
+
+To stop the containers and remove their associated Docker volumes:
+
+```bash
+docker compose down -v
+```
+
+**Warning:** Removing volumes will also delete persistent database data.
+
+## API Endpoints
+
+The Laravel backend exposes the following API endpoints.
+
+### Health Check
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/health` | Checks API availability and database connectivity. |
+
+### User Management
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/users` | Retrieve all users. |
+| POST | `/api/users` | Create a user. |
+| GET | `/api/users/{id}` | Retrieve an individual user. |
+| PUT/PATCH | `/api/users/{id}` | Update a user. |
+| DELETE | `/api/users/{id}` | Delete a user. |
+
+### Document and User Upload Management
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/upload` | Retrieve uploaded user records. |
+| POST | `/api/upload` | Create a record and upload an optional document. |
+| GET | `/api/upload/{id}` | Retrieve an individual upload record. |
+| PUT/PATCH | `/api/upload/{id}` | Update an upload record. |
+| DELETE | `/api/upload/{id}` | Delete an upload record. |
+
+## Screenshots
+
+Screenshots of the application can be added here to demonstrate the main features.
+
+### Application Homepage
+
+![Application Homepage](./screenshots/1.png)
+
+### User Upload Interface
+
+![User Upload Interface](./screenshots/2.png)
+
+### Uploaded User Records
+
+![Uploaded User Records](./screenshots/3.png)
+
+### Frontend API Health Check
+
+![Frontend Health Check](./screenshots/4.png)
+
+### Backend API Health Check
+
+![Backend Health Check](./screenshots/5.png)
+
+## Development Objectives
+
+This project demonstrates practical experience in:
+
+- Building RESTful APIs with Laravel.
+- Developing frontend applications using Next.js, React, and TypeScript.
+- Implementing frontend and backend communication.
+- Managing relational databases using MySQL and Eloquent ORM.
+- Implementing server-side request validation.
+- Handling multipart file uploads.
+- Integrating OCR technology into a web application.
+- Managing application state and asynchronous API requests.
+- Implementing error handling and loading states.
+- Containerising applications using Docker.
+- Orchestrating multi-service environments using Docker Compose.
+
+## Future Improvements
+
+Potential enhancements to the application include:
+
+- Improving OCR accuracy and supporting additional languages.
+- Introducing more sophisticated document parsing and structured data extraction.
+- Adding document previews and download functionality.
+- Implementing authentication and role-based access control.
+- Adding pagination, filtering, and search functionality.
+- Improving document storage and file management.
+- Introducing automated backend and frontend tests.
+- Adding CI/CD pipelines for automated testing and deployment.
+
+## Conclusion
+
+OSM demonstrates the integration of modern frontend and backend technologies to create a functional web-based user management and document processing application.
+
+By combining Laravel, Next.js, MySQL, and Tesseract.js, the project explores how RESTful APIs, document management, and OCR technology can work together to streamline information capture and data management.
+
+The Docker-based development environment further demonstrates the ability to package and orchestrate multiple application services into a consistent and reproducible development workflow.
